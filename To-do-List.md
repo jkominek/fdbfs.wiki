@@ -25,9 +25,9 @@
     * old modification time; recent access time
 * command line options for the FS itself
   * should be able to specify the FDB directory to use, cluster file, ???, compression, ECC
-* Coalesce multiple writes
-  * Two simultaneous writes to the same KV pair should be satisfiable in a single FDB transaction.
-    * Very important for repeated small writes
+* Write performance
+  * We should behave a bit more like a normal filesystem, in that we return from a write immediately, while processing it in the background.
+  * Can start the write process as soon as we have 1 write, and use the RTT for a read version to accumulate more adjacent writes from user space.
 
 ## Sprinkles
 
