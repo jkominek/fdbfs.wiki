@@ -10,6 +10,11 @@
   * Should be able to run warning-free under Valgrind
   * All the test suites we can find; aiming for (hand-wave) POSIX compatibility. As a practical matter, compatibility with user space code written against the major filesystems of the day (ext4 & ZFS?) is fine.
   * Really need to get these things automated. We want to confirm the correctness of everything after every single commit. At least to master.
+* Correct liveness and garbage collection
+  * For garbage collection of unlinked inodes (+ data/xattrs), and locks, every garbage collector thread needs to be able to determine which other processes have died. There's not much hurry to it.
+  * Liveness plan:
+    * Every process updates its liveness record every few seconds. Every other process reads the whole table, tracking their own local time at which they last saw a change. If they don't see a change "soon" enough, they'll poke the process to request an update. No response after a delay will be interpreted as failure, and the liveness record of the other process will be deleted (which should cause it to terminate right as soon as it has any communication with fdb).
+    * Considering the other delays can probably be set to multiple seconds by default, the ping mechanism is probably unnecessary, but should cover the case of even wild clock variations. (Linux should use `CLOCK_BOOTTIME`, other systems `CLOCK_MONOTONIC` or similar, to ensure no slew/jumps.)
 
 ## Icing on the cake
 
@@ -28,6 +33,7 @@
 * Write performance
   * We should behave a bit more like a normal filesystem, in that we return from a write immediately, while processing it in the background.
   * Can start the write process as soon as we have 1 write, and use the RTT for a read version to accumulate more adjacent writes from user space.
+  * have to implement fsync/fdatasync along with this to maintain safety/correct semantics.
 
 ## Sprinkles
 
