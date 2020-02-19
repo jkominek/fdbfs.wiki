@@ -1,5 +1,7 @@
 # A high-level view of things that need doing
 
+More concrete-ified items are filed as Github issues. https://github.com/jkominek/fdbfs/issues
+
 ## Maximum importance
 
 * Eliminate All Bugs
